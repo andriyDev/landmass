@@ -1115,8 +1115,8 @@ fn straight_path_terminates_when_target_is_behind_the_shared_edge() {
 
   let mut archipelago =
     Archipelago::<XYZ>::new(ArchipelagoOptions::from_agent_radius(0.5));
-  let island_id =
-    archipelago.add_island(Island::new(Transform::default(), Arc::new(nav_mesh)));
+  let island_id = archipelago
+    .add_island(Island::new(Transform::default(), Arc::new(nav_mesh)));
 
   let start_point = Vec3::new(0.3, -1.0, 0.0);
   let end_point = Vec3::new(-1.5, 0.3, 0.3);
