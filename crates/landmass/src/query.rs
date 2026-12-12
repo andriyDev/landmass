@@ -239,11 +239,8 @@ pub(crate) fn find_path<'a, CS: CoordinateSystem>(
   // followed by a step that leaves it), so a straight path never needs more
   // than two steps per portal. The bound turns any future non-advancing step
   // into "no path" instead of an endless allocation.
-  let portals: usize = path
-    .island_segments
-    .iter()
-    .map(|s| s.portal_edge_index.len() + 1)
-    .sum();
+  let portals: usize =
+    path.island_segments.iter().map(|s| s.portal_edge_index.len() + 1).sum();
   let max_steps = 2 * portals + 8;
   while current_index != last_index
     || matches!(path_points.last().unwrap(), PathStep::AnimationLink { .. })
