@@ -113,6 +113,50 @@ fn computes_obstacle_for_box() {
 }
 
 #[test]
+fn obstacles_have_consistent_order() {
+  let nav_mesh = NavigationMesh {
+    vertices: vec![
+      Vec3::new(1.0, 1.0, 0.0),
+      Vec3::new(2.0, 1.0, 0.0),
+      Vec3::new(2.0, 2.0, 0.0),
+      Vec3::new(1.0, 2.0, 0.0),
+    ],
+    polygons: vec![vec![0, 1, 2, 3]],
+    polygon_type_indices: vec![0],
+    height_mesh: None,
+  }
+  .validate()
+  .expect("Validation succeeds");
+
+  let mut nav_data = NavigationData::<XYZ>::new();
+  let island_id = nav_data.add_island(Island::new(
+    Transform { translation: Vec3::ZERO, rotation: 0.0 },
+    Arc::new(nav_mesh),
+  ));
+
+  let obstacle_vertices = || {
+    nav_mesh_borders_to_dodgy_obstacles(
+      (Vec3::new(1.5, 1.5, 0.0), NodeRef { island_id, polygon_index: 0 }),
+      &nav_data,
+      /* distance_limit= */ 10.0,
+    )
+    .into_iter()
+    .map(|obstacle| match obstacle {
+      dodgy_2d::Obstacle::Closed { vertices }
+      | dodgy_2d::Obstacle::Open { vertices } => vertices,
+    })
+    .collect::<Vec<_>>()
+  };
+
+  // Hash-based collections iterate in a different order each time, so repeat
+  // this enough times to notice.
+  let expected = obstacle_vertices();
+  for _ in 0..100 {
+    assert_eq!(obstacle_vertices(), expected);
+  }
+}
+
+#[test]
 fn dead_end_makes_open_obstacle() {
   let nav_mesh = NavigationMesh {
     vertices: vec![
