@@ -1,4 +1,4 @@
-use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::collections::{BTreeSet, BinaryHeap, HashMap, HashSet};
 
 use dodgy_2d::VisibilitySet;
 use glam::{Vec3, Vec3Swizzles};
@@ -251,8 +251,10 @@ fn nav_mesh_borders_to_dodgy_obstacles<CS: CoordinateSystem>(
     let off_mesh_links = nav_data.node_to_off_mesh_link_ids.get(&node);
     let modified_node = nav_data.modified_nodes.get(&node);
 
-    let mut remaining_edges: HashSet<usize> =
-      HashSet::from_iter(0..polygon.vertices.len());
+    // The order of the edges determines the order of the obstacles, so it must
+    // be consistent.
+    let mut remaining_edges: BTreeSet<usize> =
+      BTreeSet::from_iter(0..polygon.vertices.len());
     for (vertex_1, vertex_2, node_ref) in polygon
       .connectivity
       .iter()
@@ -388,7 +390,8 @@ fn nav_mesh_borders_to_dodgy_obstacles<CS: CoordinateSystem>(
 
   let mut finished_loops = Vec::new();
   let mut unfinished_loops = Vec::<Vec<(Option<IslandId>, usize)>>::new();
-  for line_id in visibility_set.get_visible_line_ids() {
+  // The line IDs are unordered, so sort them for the same reason as the edges.
+  for line_id in BTreeSet::from_iter(visibility_set.get_visible_line_ids()) {
     let edge = border_edges.get(&line_id).unwrap();
 
     let mut left_loop = None;

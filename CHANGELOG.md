@@ -4,6 +4,10 @@
 
 ### Features
 
+### Fixes
+
+- Fixed local avoidance giving slightly different results for the same input, by making the order of the nav mesh border obstacles consistent.
+
 ### Migration Guide
 
 ## `landmass` 0.9.4 - 2026-12-12
